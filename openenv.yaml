@@ -1,0 +1,89 @@
+name: web_automation_env
+version: "1.0"
+license: MIT
+description: >
+  A web form automation environment that tests an agent's ability to
+  fill out, validate, and submit HTML forms of increasing complexity.
+  Tasks range from simple contact forms to multi-step registrations
+  with conditional fields and verification codes.
+
+authors:
+  - name: Aditya Shinde
+
+environment:
+  class: src.environment.WebAutomationEnv
+  entry_point: inference.py
+
+observation_space:
+  type: dict
+  fields:
+    html:
+      type: string
+      description: Current form HTML with field states and error messages
+    focus:
+      type: string
+      description: ID of the currently focused field, or null
+    filled_fields:
+      type: dict
+      description: Mapping of field_id to filled value for all populated fields
+    errors:
+      type: list
+      description: Active validation error messages
+    step:
+      type: integer
+      description: Current form step (for multi-step forms)
+    metadata:
+      type: dict
+      description: Task-specific metadata (progress, verification state, etc.)
+
+action_space:
+  type: discrete
+  actions:
+    - name: click
+      params: [field_id]
+      description: Focus a specific form field
+    - name: fill
+      params: [field_id, text]
+      description: Enter text into a form field
+    - name: select
+      params: [dropdown_id, option]
+      description: Choose an option from a dropdown
+    - name: checkbox
+      params: [checkbox_id, value]
+      description: Toggle a checkbox field
+    - name: next_step
+      params: []
+      description: Advance to the next form step
+    - name: previous_step
+      params: []
+      description: Return to the previous form step
+    - name: verify_code
+      params: [code]
+      description: Submit a verification code
+    - name: submit
+      params: []
+      description: Submit the form
+
+tasks:
+  - id: contact_form
+    name: Contact Form
+    difficulty: easy
+    description: Fill out a simple 3-field contact form and submit it.
+    reward_range: [0.0, 1.0]
+    max_steps: 20
+
+  - id: registration_form
+    name: Registration Form
+    difficulty: medium
+    description: Complete a multi-step registration form with validation rules.
+    reward_range: [0.0, 1.0]
+    max_steps: 40
+
+  - id: dynamic_form
+    name: Dynamic Form
+    difficulty: hard
+    description: >
+      Navigate a form with conditional fields, interdependencies,
+      and a verification code challenge.
+    reward_range: [0.0, 1.0]
+    max_steps: 60

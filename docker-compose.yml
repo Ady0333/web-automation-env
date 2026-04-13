@@ -1,0 +1,8 @@
+services:
+  web-automation-env:
+    build: .
+    container_name: web-automation-env
+    volumes:
+      - .:/app
+    environment:
+      - PYTHONUNBUFFERED=1
